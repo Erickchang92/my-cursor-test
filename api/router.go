@@ -23,6 +23,10 @@ func SetupRouter(searchService *service.SearchService) *gin.Engine {
 	r.Use(LoggerMiddleware())
 	r.Use(util.GzipMiddleware()) // 添加压缩中间件
 	
+	// 静态文件服务 - 提供前端界面
+	r.StaticFile("/", "./index.html")
+	r.StaticFile("/index.html", "./index.html")
+	
 	// 定义API路由组
 	api := r.Group("/api")
 	{

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PanSou 调试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-btn { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9; }
+        .error { background: #f8d7da; color: #721c24; }
+        .success { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <h1>PanSou 调试测试</h1>
+    
+    <button class="test-btn" onclick="testSearch('电影')">测试搜索: 电影</button>
+    <button class="test-btn" onclick="testSearch('美女')">测试搜索: 美女</button>
+    <button class="test-btn" onclick="testSearch('软件')">测试搜索: 软件</button>
+    
+    <div id="testResult" class="result">点击按钮开始测试...</div>
+    
+    <script>
+        async function testSearch(keyword) {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = `<p>🔍 正在测试搜索: ${keyword}</p>`;
+            resultDiv.className = 'result';
+            
+            try {
+                console.log('=== 开始测试搜索 ===');
+                console.log('关键词:', keyword);
+                
+                const response = await fetch(`/api/search?kw=${encodeURIComponent(keyword)}`);
+                console.log('响应状态:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('响应数据:', data);
+                
+                if (data && data.data) {
+                    const total = data.data.total || 0;
+                    const types = Object.keys(data.data.merged_by_type || {});
+                    
+                    resultDiv.innerHTML = `
+                        <h3>✅ 搜索成功！</h3>
+                        <p><strong>关键词:</strong> ${keyword}</p>
+                        <p><strong>结果总数:</strong> ${total}</p>
+                        <p><strong>网盘类型:</strong> ${types.join(', ') || '无'}</p>
+                        <details>
+                            <summary>查看原始数据</summary>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </details>
+                    `;
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.innerHTML = `
+                        <h3>❌ 数据格式异常</h3>
+                        <p><strong>关键词:</strong> ${keyword}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    resultDiv.className = 'result error';
+                }
+                
+            } catch (error) {
+                console.error('测试失败:', error);
+                resultDiv.innerHTML = `
+                    <h3>❌ 测试失败</h3>
+                    <p><strong>关键词:</strong> ${keyword}</p>
+                    <p><strong>错误:</strong> ${error.message}</p>
+                `;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            console.log('页面已加载，准备测试');
+        };
+    </script>
+</body>
+</html>
+
